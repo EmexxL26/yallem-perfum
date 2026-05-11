@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Configurações</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      margin: 0;
+      padding: 0;
+      transition: background 0.6s ease, color 0.6s ease;
+    }
+    h1 {
+      text-align: center;
+      font-size: 40px;
+      color: #2c3e50;
+      padding: 20px;
+      background: linear-gradient(to right, #ff9a9e, #fad0c4);
+      margin: 0;
+      animation: fadeInDown 1s ease;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .container {
+      width: 80%;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      padding: 20px;
+      animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .section {
+      margin-bottom: 30px;
+    }
+    .section h2 {
+      color: #2c3e50;
+      border-bottom: 2px solid #ff9a9e;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    .option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      transition: background 0.3s;
+    }
+    .option:hover {
+      background: rgba(255,154,158,0.1);
+    }
+    .option label {
+      font-size: 18px;
+      color: #333;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      color: #2c3e50;
+      cursor: pointer;
+      transition: transform 0.3s, background 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(to right, #ff9a9e, #fad0c4);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #ff9a9e;
+    }
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding: 15px;
+      background-color: rgba(0,0,0,0.05);
+      color: #2c3e50;
+      font-size: 18px;
+      animation: fadeInUp 1s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>⚙️ Configurações</h1>
+  <div class="container">
+
+    <!-- Seção de Conta -->
+    <div class="section">
+      <h2>Conta</h2>
+      <div class="option">
+        <label>Alterar senha</label>
+        <button onclick="alert('Função de alterar senha')">Editar</button>
+      </div>
+      <div class="option">
+        <label>Atualizar foto de perfil</label>
+        <button onclick="alert('Função de atualizar foto')">Editar</button>
+      </div>
+    </div>
+
+    <!-- Seção de Privacidade -->
+    <div class="section">
+      <h2>Privacidade</h2>
+      <div class="option">
+        <label>Mostrar status online</label>
+        <label class="switch">
+          <input type="checkbox" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="option">
+        <label>Permitir notificações por e-mail</label>
+        <label class="switch">
+          <input type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="option">
+        <label>Notificações push no navegador</label>
+        <label class="switch">
+          <input type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Seção de Aparência -->
+    <div class="section">
+      <h2>Aparência</h2>
+      <div class="option">
+        <label>Modo escuro</label>
+        <label class="switch">
+          <input type="checkbox" onchange="toggleDarkMode(this)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="option">
+        <label>Idioma</label>
+        <select onchange="alert('Idioma alterado para: ' + this.value)">
+          <option>Português</option>
+          <option>Inglês</option>
+          <option>Espanhol</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    🌟 "Configurações bem feitas tornam sua experiência melhor."
+  </footer>
+
+  <script>
+    function toggleDarkMode(checkbox) {
+      if (checkbox.checked) {
+        document.body.style.background = "#2c3e50";
+        document.body.style.color = "#fff";
+      } else {
+        document.body.style.background = "linear-gradient(to right, #74ebd5, #ACB6E5)";
+        document.body.style.color = "#000";
+      }
+    }
+  </script>
+</body>
+</html>

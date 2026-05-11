@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatórios Empresariais</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #f8c8dc, #fbeec1);
+      margin: 0;
+      padding: 20px;
+      color: #2c3e50;
+    }
+    h1 {
+      text-align: center;
+      font-size: 46px;
+      color: #2c3e50;
+      text-shadow: 0 0 15px rgba(0,0,0,0.2);
+      margin-bottom: 25px;
+      animation: fadeInDown 1s ease;
+    }
+    .toolbar {
+      text-align: center;
+      margin: 20px auto;
+      background: rgba(255,255,255,0.9);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      width: 85%;
+      animation: fadeIn 1s ease;
+    }
+    .toolbar select, .toolbar button {
+      padding: 12px 22px;
+      border-radius: 8px;
+      border: none;
+      margin: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+    .toolbar select {
+      background: #fff;
+      border: 1px solid #ccc;
+    }
+    .toolbar button {
+      background: #2c3e50;
+      color: white;
+      font-weight: bold;
+    }
+    .toolbar button:hover {
+      background: #16a085;
+      transform: scale(1.05);
+    }
+    section {
+      background: #fff;
+      margin: 25px auto;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      width: 90%;
+      animation: fadeIn 1s ease;
+    }
+    h2 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 22px;
+      border-bottom: 2px solid #f8c8dc;
+      padding-bottom: 5px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 15px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 15px;
+    }
+    th {
+      background: #2c3e50;
+      color: white;
+    }
+    tr:nth-child(even) { background: #f9f9f9; }
+    tr:hover { background: #f1f1f1; }
+    button.vermais {
+      margin-top: 10px;
+      background: #ff6f91;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button.vermais:hover { background: #ff3d6e; }
+    canvas { margin-top: 20px; }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      background-color: rgba(0,0,0,0.1);
+      color: #2c3e50;
+      font-size: 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <h1>📑 Relatório Empresarial</h1>
+
+  <div class="toolbar">
+    <label for="mes">Selecione o mês:</label>
+    <select id="mes"></select>
+    <button onclick="carregarRelatorio()">📂 Carregar Relatório</button>
+    <button onclick="salvarPDF()">💾 Salvar como PDF</button>
+  </div>
+
+  <form id="formDespesa" style="text-align:center; margin:20px;">
+    <input type="date" id="dataDespesa" required>
+    <input type="text" id="descricaoDespesa" placeholder="Descrição da despesa" required>
+    <input type="number" id="valorDespesa" placeholder="Valor (R$)" step="0.01" required>
+    <button type="submit">➕ Adicionar Despesa</button>
+  </form>
+
+  <div id="conteudo"></div>
+
+  <footer>
+    🌟 "Relatórios claros ajudam a tomar decisões melhores."
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    let despesas = JSON.parse(localStorage.getItem("despesas")) || [];
+
+    function gerarMeses() {
+      const select = document.getElementById("mes");
+      const hoje = new Date();
+      const ano = hoje.getFullYear();
+      const mesAtual = hoje.getMonth();
+      const nomesMeses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+      select.innerHTML = "";
+      for (let m = 0; m <= mesAtual; m++) {
+        const valor = `${ano}-${String(m+1).padStart(2,"0")}`;
+        const option = document.createElement("option");
+        option.value = valor;
+        option.textContent = `${nomesMeses[m]}/${ano}`;
+        select.appendChild(option);
+      }
+      select.value = `${ano}-${String(mesAtual+1).padStart(2,"0")}`;
+    }
+    gerarMeses();
+
+    document.getElementById("formDespesa").addEventListener("submit", e => {
+      e.preventDefault();
+      const data = document.getElementById("dataDespesa").value;
+      const descricao = document.getElementById("descricaoDespesa").value;
+      const valor = parseFloat(document.getElementById("valorDespesa").value);
+      despesas.push({ data, descricao, valor });
+      localStorage.setItem("despesas", JSON.stringify(despesas));
+      alert("Despesa registrada com sucesso!");
+      e.target.reset();
+      carregarRelatorio();
+    });
+
+    function carregarRelatorio() {
+      const mes = document.getElementById("mes").value;
+      const vendas = JSON.parse(localStorage.getItem("vendas")) || [];
+
+      const vendasMes = vendas.filter(v => v.data.startsWith(mes));
+      const receita = vendasMes.reduce((acc,v) => acc + v.valor, 0);
+
+      const despesasMes = despesas.filter(d => d.data.startsWith(mes));
+      const totalDespesas = despesasMes.reduce((acc,d) => acc + d.valor, 0);
+
+      const lucro = receita - totalDespesas;
+
+      if (vendasMes.length === 0 && despesasMes.length === 0) {
+        document.getElementById("conteudo").innerHTML = `
+          <section><h2>Relatório não disponível</h2>
+          <p>Não há dados registrados em ${mes}.</p></section>`;
+        return;
+      }
+
+      let tabelaHTML = `<section><h2>Vendas de ${mes}</h2>
+        <table id="tabelaVendas">
+          <tr><th>Data</th><th>Produto</th><th>Quantidade</th><th>Valor</th></tr>`;
+      vendasMes.slice(0,5).forEach(v => {
+        tabelaHTML += `<tr><td>${v.data}</td><td>${v.nome}</td><td>${v.qtd}</td><td>R$ ${v.valor.toFixed(2)}</td></tr>`;
+      });
+      tabelaHTML += `</table>`;
+      if (vendasMes.length > 5) {
+        tabelaHTML += `<button class="vermais" onclick="mostrarTodasVendas('${mes}')">Ver mais</button>`;
+      }
+      // Despesas
+      tabelaHTML += `<section><h2>Despesas de ${mes}</h2>
+        <table id="tabelaDespesas">
+          <tr><th>Data</th><th>Descrição</th><th>Valor</th></tr>`;
+      despesasMes.forEach(d => {
+        tabelaHTML += `<tr><td>${d.data}</td><td>${d.descricao}</td><td>R$ ${d.valor.toFixed(2)}</td></tr>`;
+      });
+      tabelaHTML += `</table></section>`;
+
+      // Resumo mensal
+      tabelaHTML += `<section><h2>Resumo</h2>
+        <p><strong>Receita:</strong> R$ ${receita.toFixed(2)}</p>
+        <p><strong>Despesas:</strong> R$ ${totalDespesas.toFixed(2)}</p>
+        <p><strong>Lucro:</strong> R$ ${lucro.toFixed(2)}</p>
+        <canvas id="graficoMensal"></canvas>
+      </section>`;
+
+      document.getElementById("conteudo").innerHTML = tabelaHTML;
+
+      // Gráfico mensal
+      const ctx = document.getElementById("graficoMensal").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Receita","Despesas","Lucro"],
+          datasets: [{
+            label: "Valores (R$)",
+            data: [receita, totalDespesas, lucro],
+            backgroundColor: ["#2c3e50","#e74c3c","#16a085"]
+          }]
+        }
+      });
+
+      // Gráfico anual consolidado
+      gerarGraficoAnual();
+    }
+
+    function mostrarTodasVendas(mes) {
+      const vendas = JSON.parse(localStorage.getItem("vendas")) || [];
+      const vendasMes = vendas.filter(v => v.data.startsWith(mes));
+      let tabela = `<section><h2>Todas as Vendas de ${mes}</h2>
+        <table>
+          <tr><th>Data</th><th>Produto</th><th>Quantidade</th><th>Valor</th></tr>`;
+      vendasMes.forEach(v => {
+        tabela += `<tr><td>${v.data}</td><td>${v.nome}</td><td>${v.qtd}</td><td>R$ ${v.valor.toFixed(2)}</td></tr>`;
+      });
+      tabela += `</table></section>`;
+      document.getElementById("conteudo").innerHTML += tabela;
+    }
+
+    function gerarGraficoAnual() {
+      const vendas = JSON.parse(localStorage.getItem("vendas")) || [];
+      const nomesMeses = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+      const hoje = new Date();
+      const ano = hoje.getFullYear();
+
+      let receitaPorMes = Array(12).fill(0);
+      let despesasPorMes = Array(12).fill(0);
+
+      vendas.forEach(v => {
+        if (v.data.startsWith(ano)) {
+          const mesIndex = parseInt(v.data.split("-")[1]) - 1;
+          receitaPorMes[mesIndex] += v.valor;
+        }
+      });
+
+      despesas.forEach(d => {
+        if (d.data.startsWith(ano)) {
+          const mesIndex = parseInt(d.data.split("-")[1]) - 1;
+          despesasPorMes[mesIndex] += d.valor;
+        }
+      });
+
+      const ctxAnual = document.createElement("canvas");
+      document.getElementById("conteudo").appendChild(ctxAnual);
+
+      new Chart(ctxAnual, {
+        type: "line",
+        data: {
+          labels: nomesMeses,
+          datasets: [
+            {
+              label: "Receita (R$)",
+              data: receitaPorMes,
+              borderColor: "#2c3e50",
+              backgroundColor: "rgba(44,62,80,0.2)",
+              fill: true
+            },
+            {
+              label: "Despesas (R$)",
+              data: despesasPorMes,
+              borderColor: "#e74c3c",
+              backgroundColor: "rgba(231,76,60,0.2)",
+              fill: true
+            }
+          ]
+        }
+      });
+    }
+
+    async function salvarPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const conteudo = document.getElementById("conteudo");
+      const canvas = await html2canvas(conteudo);
+      const imgData = canvas.toDataURL("image/png");
+      doc.addImage(imgData, "PNG", 10, 10, 190, 0);
+      doc.save("relatorio.pdf");
+    }
+  </script>
+</body>
+</html>
